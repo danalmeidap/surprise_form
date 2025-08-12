@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sua Surpresa</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f0f2f5;
+        }
+        .chat-container {
+            max-width: 600px;
+            height: 80vh;
+            display: flex;
+            flex-direction: column;
+            background-color: #fff;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .chat-header {
+            background-color: #075e54;
+            color: white;
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            font-weight: 600;
+        }
+        .chat-messages {
+            flex-grow: 1;
+            padding: 1rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .message {
+            max-width: 80%;
+            padding: 0.75rem 1rem;
+            border-radius: 1.5rem;
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
+        .bot-message {
+            background-color: #e2fcd8;
+            align-self: flex-start;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        .user-message {
+            background-color: #dcf8c6;
+            align-self: flex-end;
+            color: #000;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        .message-input-container {
+            padding: 1rem;
+            background-color: #f0f2f5;
+        }
+        .message-input {
+            width: 100%;
+            border-radius: 1.5rem;
+            border: 1px solid #ccc;
+            padding: 0.75rem 1rem;
+            font-size: 1rem;
+        }
+        .typing-indicator {
+            align-self: flex-start;
+            background-color: #e2fcd8;
+            padding: 0.5rem 1rem;
+            border-radius: 1.5rem;
+            display: inline-block;
+            opacity: 0;
+            transition: opacity 0.3s;
+            animation: typing 1.5s infinite;
+        }
+        @keyframes typing {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen">
+    <div class="chat-container rounded-3xl overflow-hidden">
+        <header class="chat-header rounded-t-3xl">
+            Surpresa Especial
+        </header>
+        <main id="chat-messages" class="chat-messages"></main>
+        <footer class="message-input-container rounded-b-3xl">
+            <input type="text" id="message-input" class="message-input" placeholder="Digite uma mensagem..." disabled>
+        </footer>
+    </div>
+
+    <script>
+        // Use a sua lógica de mensagens e o link que você configurou
+        const LINK_MUSICA = "https://drive.google.com/file/d/1rVDMJ7G3ICgdGiwjpFyWQl3VQHwQe_jc/view?usp=sharing";
+        
+        // As mensagens pré-definidas do seu fluxo
+        const messages = [
+            { sender: 'bot', text: "Olá! Seja bem-vindo(a) ao Atendimento Personalizado. Para começarmos, por favor, me diga seu nome completo." },
+        ];
+        
+        const chatMessages = document.getElementById('chat-messages');
+        const messageInput = document.getElementById('message-input');
+        
+        let currentState = 'aguardando_nome';
+        let userName = '';
+
+        // Função para adicionar uma mensagem na tela
+        function addMessage(sender, text) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('message', sender === 'bot' ? 'bot-message' : 'user-message');
+            messageDiv.textContent = text;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Função para simular a resposta do bot com um pequeno delay
+        function simulateBotResponse(text) {
+            const typingIndicator = document.createElement('span');
+            typingIndicator.classList.add('typing-indicator');
+            typingIndicator.textContent = '...';
+            chatMessages.appendChild(typingIndicator);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            setTimeout(() => {
+                chatMessages.removeChild(typingIndicator);
+                addMessage('bot', text);
+            }, 1500); // 1.5 segundos de delay
+        }
+
+        // Simula o início da conversa
+        addMessage('bot', messages[0].text);
+
+        // Lida com a entrada de dados do usuário
+        messageInput.addEventListener('keypress', (event) => {
+            if (event.key === 'Enter') {
+                const userText = messageInput.value.trim();
+                if (userText) {
+                    addMessage('user', userText);
+                    messageInput.value = '';
+
+                    if (currentState === 'aguardando_nome') {
+                        userName = userText.trim().split(' ')[0];
+                        const botMessage = `Olá, ${userName}! Fiz algo especial para você e gostaria de saber se posso te enviar. O que você acha? (Responda 'sim' ou 'não')`;
+                        simulateBotResponse(botMessage);
+                        currentState = 'aguardando_sim_nao';
+                    } else if (currentState === 'aguardando_sim_nao') {
+                        const userResponse = userText.toLowerCase();
+                        if (userResponse.includes('sim') || userResponse.includes('pode') || userResponse.includes('quero')) {
+                            const botMessage = `Que bom, ${userName}! Para expressar o quanto sinto muito, criei isso para você. Por favor, ouça a música que me fez pensar em nós: ${LINK_MUSICA}`;
+                            simulateBotResponse(botMessage);
+                            messageInput.disabled = true; // Desabilita o input após a surpresa
+                        } else if (userResponse.includes('não') || userResponse.includes('nao')) {
+                            const botMessage = `Entendi. Sem problemas. Sinto muito novamente, ${userName}.`;
+                            simulateBotResponse(botMessage);
+                            messageInput.disabled = true; // Desabilita o input após a conversa
+                        } else {
+                            simulateBotResponse("Desculpe, não entendi. Por favor, responda 'sim' ou 'não'.");
+                        }
+                    }
+                }
+            }
+        });
+
+        // Habilita o input após a primeira mensagem do bot
+        setTimeout(() => {
+            messageInput.disabled = false;
+            messageInput.focus();
+        }, 1000);
+    </script>
+</body>
+</html>
